@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Happy Birthday Tomoki</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;700&family=Cinzel:wght@400;700&display=swap');
+
+  /* --- CORE SETTINGS --- */
+  * { -webkit-tap-highlight-color: transparent; outline: none; -webkit-touch-callout: none; user-select: none; }
+  
+  body {
+    background-color: #05051a; 
+    font-family: 'Shippori Mincho', serif;
+    display: flex; justify-content: center; align-items: center;
+    height: 100vh; margin: 0; overflow: hidden; 
+  }
+
+  /* --- THE BOOK (Indigo Night Theme) --- */
+  #book {
+    position: relative; border-radius: 6px; padding: 3px; 
+    background: radial-gradient(circle at bottom, #2c1e4a 0%, #0b1026 60%, #000000 100%);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    box-shadow: 0 30px 100px rgba(0,0,0,1); 
+    width: 360px; height: 680px; 
+    overflow: hidden; display: flex; flex-direction: column; align-items: center;
+  }
+
+  /* Vignette Overlay */
+  #book::after {
+    content: ""; position: absolute; top:0; left:0; width:100%; height:100%;
+    background: radial-gradient(circle, transparent 50%, rgba(0,0,0,0.6) 100%);
+    pointer-events: none; z-index: 10;
+  }
+
+  /* --- VISUAL EFFECTS --- */
+  .star-container { position: absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index: 1; }
+  .star {
+    position: absolute; background: white; border-radius: 50%;
+    opacity: 0; animation: twinkle var(--duration) ease-in-out infinite;
+  }
+  @keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(0.5); } 50% { opacity: 0.8; transform: scale(1); } }
+
+  .shooting-star {
+    position: absolute; top: 50%; left: 50%; width: 150px; height: 2px;
+    background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,1));
+    filter: drop-shadow(0 0 6px rgba(100, 200, 255, 0.8));
+    transform: rotate(-45deg); opacity: 0; z-index: 2;
+  }
+  @keyframes shoot {
+    0% { transform: translate(200px, -200px) rotate(-45deg) scale(0.5); opacity: 0; }
+    10% { opacity: 1; }
+    100% { transform: translate(-300px, 300px) rotate(-45deg) scale(1); opacity: 0; }
+  }
+
+  .mist-container { position: absolute; bottom: 0; left: 0; width: 100%; height: 250px; z-index: 3; pointer-events: none; overflow: hidden; mix-blend-mode: screen; }
+  .mist {
+    position: absolute; bottom: 0; left: 0; width: 200%; height: 100%;
+    background: linear-gradient(to top, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 60%, rgba(255,255,255,0) 100%);
+    filter: blur(20px);
+  }
+  .mist-1 { animation: drift 40s linear infinite; bottom: -20px; } 
+  .mist-2 { animation: drift 55s linear infinite reverse; bottom: -40px; opacity: 0.5; }
+  @keyframes drift { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+  .firefly {
+    position: absolute; bottom: -10px; width: 4px; height: 4px; background: #ffcc00; border-radius: 50%;
+    box-shadow: 0 0 10px #ffcc00; opacity: 0; animation: flyUp 8s linear infinite; pointer-events: none; z-index: 4;
+  }
+  @keyframes flyUp { 0% { transform: translateY(0) translateX(0); opacity: 0; } 20% { opacity: 1; } 80% { opacity: 0.8; } 100% { transform: translateY(-300px) translateX(30px); opacity: 0; } }
+
+  .snowflake { position: absolute; top: -20px; color: rgba(255,255,255,0.8); z-index: 5; pointer-events: none; animation: fall linear infinite; text-shadow: 0 0 3px white; }
+  @keyframes fall { to { transform: translateY(700px); opacity: 0; } }
+
+  .gold-dust {
+    position: absolute; width: 6px; height: 6px; background: #d4af37; border-radius: 50%; pointer-events: none; z-index: 999;
+    box-shadow: 0 0 10px #fcf6ba; animation: fadeOut 1s linear forwards;
+  }
+  @keyframes fadeOut { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(3) translateY(20px); } }
+
+  .moon {
+    position: absolute; top: 40px; left: 30px; width: 60px; height: 60px; 
+    background: radial-gradient(circle at 30% 30%, #fffef0, #fcf6ba);
+    border-radius: 50%; 
+    box-shadow: 0 0 30px rgba(255, 254, 224, 0.5), 0 0 70px rgba(255, 254, 224, 0.1); 
+    z-index: 50; opacity: 0.9; cursor: pointer;
+    transition: transform 0.3s;
+  }
+  .moon:active { transform: scale(0.95); }
+
+  /* --- PAGE SYSTEM --- */
+  .page { 
+    display: none; position: absolute; top: 0; left: 0; height: 100%; width: 100%; 
+    flex-direction: column; justify-content: center; align-items: center; 
+    text-align: center; z-index: 20; padding: 40px; box-sizing: border-box; 
+  }
+  .page.active { display: flex; animation: fadeEnter 1.5s ease forwards; }
+
+  @keyframes fadeEnter { 
+    from { opacity: 0; transform: translateY(10px) scale(0.98); } 
+    to { opacity: 1; transform: translateY(0) scale(1); } 
+  }
+
+  /* --- FRAMES --- */
+  .anime-frame, .memory-frame {
+    position: relative;
+    border: 5px solid rgba(255,255,255,0.9); 
+    box-shadow: 0 0 20px rgba(255,255,255,0.2);
+    overflow: hidden; z-index: 20; border-radius: 2px; background: #000;
+  }
+  .anime-frame { width: 220px; height: 310px; transform: rotate(-2deg); }
+  .memory-frame { width: 220px; height: 160px; transform: rotate(2deg); margin-bottom: 20px; }
+  
+  .anime-img {
+    width: 100%; height: 100%; object-fit: cover;
+    animation: animeBreath 20s ease-in-out infinite alternate;
+  }
+  @keyframes animeBreath { 0% { transform: scale(1); } 100% { transform: scale(1.15); } }
+
+  .portrait-flake {
+    position: absolute; top: -10px; background: #fff; border-radius: 50%; pointer-events: none;
+    z-index: 25; box-shadow: 0 0 5px white; animation: fall linear forwards;
+  }
+
+  /* --- TYPOGRAPHY --- */
+  h1 {
+    background: linear-gradient(to right, #e0c3fc, #fff, #e0c3fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    font-size: 24px; letter-spacing: 0.3em; margin-bottom: 25px; border-bottom: 1px solid rgba(255, 255, 255, 0.2); padding-bottom: 15px;
+    text-shadow: 0 0 10px rgba(255,255,255,0.3);
+  }
+  h2 {
+    color: #d4af37; font-size: 14px; letter-spacing: 0.3em; margin-bottom: 15px; font-family: 'Cinzel', serif;
+  }
+  p { color: #e0e0e0; line-height: 2.6; font-size: 14px; letter-spacing: 0.15em; font-weight: 300; }
+
+  /* Signature */
+  .final-signature { margin-top: 50px; cursor: pointer; z-index: 10; display:flex; flex-direction:column; align-items:center; }
+  .signature-text {
+    font-family: 'Cinzel', serif; font-weight: 700; font-size: 18px; letter-spacing: 5px; text-transform: uppercase; color: #fcf6ba;
+    text-shadow: 0 0 10px rgba(212, 175, 55, 0.5); text-align: center; animation: elegantPulse 3s infinite ease-in-out;
+  }
+  @keyframes elegantPulse { 0% { opacity: 0.8; transform: scale(1); } 50% { opacity: 1; transform: scale(1.02); text-shadow: 0 0 20px #ffc0cb; } 100% { opacity: 0.8; transform: scale(1); } }
+
+  /* --- NAVIGATION --- */
+  .nav-box { position: absolute; bottom: 40px; z-index: 60; width: 100%; display: flex; justify-content: center; gap: 20px; }
+  button {
+    background: rgba(11, 16, 38, 0.6); border: 1px solid #d4af37; 
+    padding: 10px 25px; border-radius: 50px; cursor: pointer; 
+    font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 2px; color: #fcf6ba;
+    transition: all 0.3s ease; backdrop-filter: blur(5px);
+  }
+  button:hover { background: rgba(212, 175, 55, 0.2); box-shadow: 0 0 15px rgba(212, 175, 55, 0.4); }
+  button:active { transform: scale(0.95); }
+  #btn-prev { opacity: 0.6; border-color: #8c7b75; display: none; }
+  #btn-next { background: rgba(212, 175, 55, 0.1); border-color: #fcf6ba; }
+  
+  .page-indicator { position: absolute; bottom: 15px; width: 100%; text-align: center; color: rgba(255, 255, 255, 0.3); font-size: 9px; font-family: 'Cinzel', serif; letter-spacing: 2px; z-index: 59; }
+
+  /* --- POPUP & SLIDESHOW --- */
+  .popup-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); backdrop-filter: blur(8px); z-index: 100; justify-content: center; align-items: center; }
+  .popup-content { background: #111425; border: 1px solid #d4af37; padding: 25px; text-align: center; max-width: 85%; animation: fadeEnter 0.8s ease; box-shadow: 0 0 30px rgba(212, 175, 55, 0.3); position: relative; overflow: hidden; }
+  #slideshow-container { position: relative; width: 100%; height: 400px; margin-bottom: 20px; border-bottom: 1px solid #d4af37; }
+  .slide { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.5s ease-in-out; display: flex; justify-content: center; align-items: center; z-index: 1; }
+  .slide img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 0 10px rgba(0,0,0,0.5)); }
+  .slide.showing { opacity: 1; z-index: 2; }
+  .seasonal-particle { position: absolute; top: -20px; z-index: 4; pointer-events: none; animation: fall linear infinite; text-shadow: 0 0 5px rgba(255,255,255,0.5); }
+
+  /* --- MUSIC & LOADER --- */
+  .music-control { position: absolute; top: 30px; right: 30px; width: 42px; height: 42px; border: 1px solid #d4af37; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 16px; color: #fcf6ba; background: rgba(17, 20, 37, 0.8); cursor: pointer; z-index: 50; box-shadow: 0 0 15px rgba(212, 175, 55, 0.3); }
+  .spinning { animation: spinDisc 6s linear infinite; box-shadow: 0 0 25px rgba(212, 175, 55, 0.6); border-color: #fff; }
+  @keyframes spinDisc { 100% { transform: rotate(360deg); } }
+
+  #loader { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0b1026; z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 1.5s ease; }
+  .spinner { width: 50px; height: 50px; border: 3px solid rgba(255, 255, 255, 0.1); border-top: 3px solid #d4af37; border-radius: 50%; animation: spinDisc 1s linear infinite; margin-bottom: 20px; box-shadow: 0 0 15px rgba(212, 175, 55, 0.5); }
+  .loading-text { color: #d4af37; font-family: 'Cinzel', serif; letter-spacing: 4px; font-size: 14px; animation: fadeEnter 2s infinite; }
+
+  /* THE HIDDEN MESSAGE STYLE */
+  #moon-secret {
+    position: absolute; top: 110px; left: 30px; width: 220px;
+    font-size: 12px; color: #d4af37; opacity: 0; transition: opacity 2s ease;
+    font-family: 'Shippori Mincho', serif; letter-spacing: 3px; pointer-events: none;
+    text-shadow: 0 0 5px black;
+  }
+
+  /* --- TRIBUTE PAGE STYLES --- */
+  #p_credits {
+    background: linear-gradient(to bottom, #111425 0%, #4a2c2c 60%, #8a4b38 100%);
+    overflow: hidden;
+  }
+  @keyframes skyCycle {
+      0%, 60% { background: linear-gradient(to bottom, #111425 0%, #4a2c2c 60%, #8a4b38 100%); }
+      100% { background: radial-gradient(circle at bottom, #2c1e4a 0%, #0b1026 60%, #000000 100%); }
+  }
+  .page.active#p_credits { animation: skyCycle 25s ease forwards; }
+
+  .credits-scroll {
+    position: absolute; top: 100%; left: 0; width: 100%;
+    display: flex; flex-direction: column; align-items: center;
+    text-align: center; z-index: 20; 
+    padding-bottom: 50px;
+  }
+  .page.active .credits-scroll { animation: scrollUp 20s linear forwards; }
+  @keyframes scrollUp { 0% { top: 100%; } 100% { top: -220%; } }
+
+  .role { font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: 2px; color: #d4af37; margin-top: 25px; margin-bottom: 5px; opacity: 0.8; }
+  .name { font-family: 'Shippori Mincho', serif; font-size: 14px; color: #fff; letter-spacing: 1px; }
+  .silly-title { color: #ffb7c5; font-weight: bold; text-shadow: 0 0 5px rgba(255,183,197, 0.5); }
+
+  .fin {
+    font-family: 'Cinzel', serif; font-size: 24px; color: #fcf6ba;
+    margin-top: 60px; letter-spacing: 5px;
+    border-top: 1px solid #d4af37; padding-top: 20px; width: 50px;
+  }
+
+  /* --- FLOATING CHOCOLATE --- */
+  .choco-particle { 
+      position: absolute; bottom: -50px; font-size: 20px; z-index: 5; opacity: 0; 
+      animation: floatChoco linear forwards; 
+      filter: drop-shadow(0 0 5px rgba(255,200,200,0.3));
+  }
+  @keyframes floatChoco {
+      0% { bottom: -50px; opacity: 0; transform: translateX(0) rotate(0deg); }
+      20% { opacity: 0.8; }
+      100% { bottom: 800px; opacity: 0; transform: translateX(20px) rotate(360deg); }
+  }
+
+  /* VALENTINE MESSAGE */
+  .valentine-msg {
+      margin-top: 30px;
+      font-family: 'Cinzel', serif;
+      font-size: 14px;
+      color: #ffb7c5; letter-spacing: 2px;
+      text-shadow: 0 0 10px rgba(255, 183, 197, 0.8);
+      animation: pulseMsg 3s infinite ease-in-out;
+  }
+  @keyframes pulseMsg { 0%, 100% { opacity: 0.7; transform: scale(1); } 50% { opacity: 1; transform: scale(1.05); } }
+
+</style>
+</head>
+
+<body>
+
+<div id="loader">
+  <div class="spinner"></div>
+  <div class="loading-text">OPENING MEMORIES...</div>
+</div>
+
+<audio id="bgm" loop><source src="stand_alone.mp3" type="audio/mpeg"></audio>
+
+<div id="book">
+  <div class="star-container" id="starContainer"></div>
+  
+  <div class="music-control" onclick="toggleMusic()">♪</div>
+  <div class="moon" id="theMoon"></div>
+  
+  <div id="moon-secret">……綺麗ですね。</div> 
+  
+  <div class="mist-container"><div class="mist mist-1"></div><div class="mist mist-2"></div></div>
+  
+  <div class="page active" id="p0">
+      <p style="font-size:13px; opacity:0.8; letter-spacing:0.3em; line-height:2.2;">
+        硝子戸の向こう、<br>
+        春の光が<br>
+        満ちてくる季節。
+      </p>
+  </div>
+
+  <div class="page" id="p1">
+    <h1>一筆啓上</h1>
+    <p>智貴 君へ<br>心からの敬意を込めて。</p>
+    <p style="font-size:10px; margin-top:50px; opacity:0.6;">(Tap buttons to begin)</p>
+  </div>
+
+  <div class="page" id="p2">
+    <div style="writing-mode: vertical-rl; height: 300px; letter-spacing: 0.5em;">
+      <p>
+       机に向かう背中<br>その静かな<br>情熱こそが<br>美しい。
+      </p>
+    </div>
+  </div>
+
+  <div class="page" id="p3">
+    <h1>研鑽</h1>
+    <p>多くを語らずとも<br>積み重ねた日々は<br>嘘をつかない。</p>
+  </div>
+
+  <div class="page" id="p4">
+    <div class="anime-frame" id="animeFrame">
+        <img src="winter_boy.png" alt="Tomoki" class="anime-img">
+    </div>
+    <p style="margin-top:20px;">知性は静寂の中に宿る。<br>その眼差しのように。</p>
+  </div>
+
+  <div class="page" id="p5">
+    <h2>第一章</h2>
+    <h1>写生</h1>
+    <p>ありのままの世界を<br>見つめる強さ。</p>
+    <p>貴方の生き方は、<br>どこか詩に似ている。</p>
+  </div>
+
+  <div class="page" id="p6">
+    <div class="memory-frame">
+      <img src="photo1.png" alt="Memory 1" class="anime-img">
+    </div>
+    <p>何気ない風景も<br>貴方とならば。</p>
+  </div>
+
+  <div class="page" id="p7">
+    <h1>此処に在る</h1>
+    <p>遠く離れていても、<br>想いは墨の香りのように<br>深く残る。</p>
+  </div>
+
+  <div class="page" id="p8">
+    <h2 style="color:#ffb7c5;">Spring</h2>
+    <p>紅梅の咲く庭。<br>学問の道は険しくとも、</p>
+    <p>花は必ず開く。</p>
+  </div>
+
+  <div class="page" id="p9">
+    <div class="memory-frame" style="transform: rotate(-3deg);">
+      <img src="photo2.png" alt="Memory 2" class="anime-img">
+    </div>
+    <p>記憶の一片。<br>宝物のような時間。</p>
+  </div>
+
+  <div class="page" id="p10">
+    <h2 style="color:#a0e0a0;">Summer</h2>
+    <p>青嵐。<br>揺るがぬ信念。</p>
+    <p>その姿に、心から敬意を。</p>
+  </div>
+
+  <div class="page" id="p11">
+    <h2 style="color:#e0a040;">Autumn</h2>
+    <p>柿食へば鐘が鳴るなり…<br>古き良き心を愛する貴方。</p>
+    <p>秋の夜長も、また一興。</p>
+  </div>
+
+  <div class="page" id="p12">
+     <div class="memory-frame">
+      <img src="photo3.png" alt="Memory 3" class="anime-img">
+    </div>
+    <p>時は流れ、<br>想いは深まる。</p>
+  </div>
+
+  <div class="page" id="p13">
+    <h2 style="color:#e0e0e0;">Winter</h2>
+    <p>2月16日。<br>雪解けを待つように。</p>
+    <p>この日が来るのを<br>待っていました。</p>
+  </div>
+
+  <div class="page" id="p14">
+    <h1>悠久</h1>
+    <p>数字に縛られない<br>貴方らしさを。</p>
+    <p>いつまでも、<br>そのままで。</p>
+  </div>
+
+  <div class="page" id="end">
+    <h1 style="border-bottom:none; margin-bottom:5px; line-height:1.4;">お誕生日<br>おめでとう</h1>
+    <p style="margin-bottom:30px;">良き一年でありますように。</p>
+    
+    <div class="final-signature" onclick="openPopup()">
+      <div class="signature-text">FROM,<br>KUINA</div>
+      <p style="font-size:10px; opacity:0.5; margin-top:15px; letter-spacing: 2px;">Tap to reveal</p>
+    </div>
+  </div>
+
+  <div class="page" id="p_credits">
+    <div id="chocolate-bg"></div>
+    <div class="credits-scroll">
+      <h2 style="margin-bottom: 40px; border-bottom: none; opacity: 1 !important;">PRODUCTION NOTES</h2>
+      
+      <div class="role">Project Period</div>
+      <div class="name" style="font-family:'Cinzel', serif;">04.01.2026 ~ 14.02.2026</div>
+
+      <div class="role">Executive Producer</div>
+      <div class="name">Kuina</div>
+
+      <div class="role">Director</div>
+      <div class="name">Kuina</div>
+
+      <div class="role">Screenwriter</div>
+      <div class="name">Kuina</div>
+
+      <div class="role">Lead Actress</div>
+      <div class="name">Kuina</div>
+
+      <div class="role">Mental Support</div>
+      <div class="name">Kuina</div>
+
+      <div class="role">Catering (Snacks)</div>
+      <div class="name">Kuina</div>
+
+      <div class="role">Running at 3AM</div>
+      <div class="name">Kuina</div>
+
+      <div class="role">Special Thanks To</div>
+      <div class="name">智貴<br><span style="font-size:10px; opacity:0.7;">(For existing)</span></div>
+
+      <div style="margin-top: 40px; margin-bottom: 10px; width: 50px; border-bottom: 1px solid #d4af37;"></div>
+
+      <div class="role">Coding & Art By</div>
+      <div class="name silly-title">✨ Silly Kuina ✨</div>
+
+      <div class="fin">FIN</div>
+      
+      <div class="valentine-msg">Happy Valentine's Day, Tomoki.... </div>
+    </div>
+  </div>
+
+  <div class="nav-box">
+    <button id="btn-prev" onclick="changePage(-1)">PREV</button>
+    <button id="btn-next" onclick="changePage(1)">NEXT</button>
+  </div>
+  <div class="page-indicator" id="pageIndicator">Page 1 / 17</div>
+</div>
+
+<div id="tokyo-popup" class="popup-overlay">
+  <div class="popup-content">
+    <div id="slideshow-container">
+      <div class="slide showing" data-season="spring"><img src="student.png" alt="Student"></div>
+      <div class="slide" data-season="summer"><img src="suit.png" alt="Suit"></div>
+      <div class="slide" data-season="autumn"><img src="kimono.png" alt="Kimono"></div>
+      <div class="slide" data-season="winter"><img src="tuxedo.png" alt="Tuxedo"></div>
+    </div>
+    <p style="color:#fcf6ba; font-size:18px; opacity: 1; position: relative; z-index: 10;">貴方の未来が、<br>輝き続けますように。</p>
+    <button onclick="closePopup()" style="margin-top:20px;">CLOSE</button>
+  </div>
+</div>
+
+<script>
+  // --- LOADER ---
+  window.addEventListener('load', function() {
+    createStars();
+    setTimeout(function() {
+      const loader = document.getElementById('loader');
+      loader.style.opacity = '0';
+      setTimeout(() => { loader.style.display = 'none'; }, 1500);
+    }, 1500); 
+  });
+
+  // --- BACKGROUND STARS ---
+  function createStars() {
+    const container = document.getElementById('starContainer');
+    for (let i = 0; i < 50; i++) {
+        const star = document.createElement('div');
+        star.classList.add('star');
+        star.style.top = Math.random() * 100 + '%';
+        star.style.left = Math.random() * 100 + '%';
+        star.style.width = Math.random() * 3 + 'px';
+        star.style.height = star.style.width;
+        star.style.setProperty('--duration', (Math.random() * 3 + 2) + 's');
+        container.appendChild(star);
+    }
+  }
+
+  // --- SHOOTING STARS ---
+  function spawnShootingStar() {
+      const container = document.getElementById('starContainer');
+      const star = document.createElement('div');
+      star.classList.add('shooting-star');
+      star.style.top = (Math.random() * 30) + '%'; 
+      star.style.left = (Math.random() * 40 + 60) + '%';
+      star.style.animation = 'shoot 3s linear forwards';
+      container.appendChild(star);
+      setTimeout(() => { star.remove(); }, 3000);
+      setTimeout(spawnShootingStar, Math.random() * 4000 + 2000);
+  }
+  setTimeout(spawnShootingStar, 1000);
+
+  // --- GOLD DUST ON TOUCH ---
+  document.addEventListener('click', function(e) { createGoldDust(e.clientX, e.clientY); });
+  document.addEventListener('touchstart', function(e) { createGoldDust(e.touches[0].clientX, e.touches[0].clientY); });
+  function createGoldDust(x, y) {
+    for (let i = 0; i < 6; i++) {
+      const dust = document.createElement('div');
+      dust.classList.add('gold-dust');
+      dust.style.left = x + 'px'; dust.style.top = y + 'px';
+      const spreadX = (Math.random() - 0.5) * 60; const spreadY = (Math.random() - 0.5) * 60;
+      dust.style.transform = `translate(${spreadX}px, ${spreadY}px)`;
+      document.body.appendChild(dust);
+      setTimeout(() => dust.remove(), 1000);
+    }
+  }
+
+  // --- FIREFLIES & SNOW ---
+  function createFireflies() {
+    const container = document.querySelector('.mist-container');
+    const firefly = document.createElement('div');
+    firefly.classList.add('firefly');
+    firefly.style.left = Math.random() * 100 + '%';
+    firefly.style.animationDuration = (Math.random() * 5 + 5) + 's';
+    container.appendChild(firefly);
+    setTimeout(() => firefly.remove(), 10000);
+  }
+  setInterval(createFireflies, 800);
+
+  function createSnow() {
+    const flake = document.createElement('div');
+    flake.classList.add('snowflake');
+    flake.innerText = '•'; flake.style.left = Math.random() * 100 + '%';
+    flake.style.fontSize = (Math.random() * 8 + 8) + 'px';
+    const duration = Math.random() * 5 + 5;
+    flake.style.animationDuration = duration + 's';
+    document.getElementById('book').appendChild(flake);
+    setTimeout(() => flake.remove(), duration * 1000);
+  }
+  setInterval(createSnow, 300);
+
+  // --- MOON SECRET (Touch and hold logic) ---
+  const moon = document.getElementById('theMoon');
+  const secret = document.getElementById('moon-secret');
+  let pressTimer;
+  function startPress() { pressTimer = setTimeout(() => { secret.style.opacity = '1'; }, 1500); }
+  function endPress() { clearTimeout(pressTimer); setTimeout(() => { secret.style.opacity = '0'; }, 3000); }
+  moon.addEventListener('touchstart', startPress); moon.addEventListener('touchend', endPress);
+  moon.addEventListener('mousedown', startPress); moon.addEventListener('mouseup', endPress);
+
+  // --- PORTRAIT SNOW ---
+  function createPortraitSnow() {
+    const frame = document.getElementById('animeFrame');
+    if (!document.getElementById('p4').classList.contains('active')) return;
+    const flake = document.createElement('div');
+    flake.classList.add('portrait-flake');
+    flake.style.left = Math.random() * 100 + '%';
+    flake.style.width = (Math.random() * 4 + 2) + 'px';
+    flake.style.height = flake.style.width;
+    flake.style.opacity = Math.random() * 0.5 + 0.5; 
+    const duration = Math.random() * 3 + 3; 
+    flake.style.animationDuration = duration + 's';
+    frame.appendChild(flake);
+    setTimeout(() => flake.remove(), duration * 1000);
+  }
+  setInterval(createPortraitSnow, 150);
+
+  // --- NAVIGATION SYSTEM ---
+  const audio = document.getElementById('bgm');
+  const icon = document.querySelector('.music-control');
+  const pages = document.querySelectorAll('.page');
+  const btnPrev = document.getElementById('btn-prev');
+  const btnNext = document.getElementById('btn-next');
+  const pageIndicator = document.getElementById('pageIndicator');
+  let currentPageIndex = 0;
+  let chocoInterval; 
+
+  function changePage(direction) {
+    if (audio.paused) { audio.play().catch(e => console.log("Tap needed")); icon.classList.add('spinning'); }
+    
+    pages.forEach(p => { p.classList.remove('active'); });
+
+    let nextIndex = currentPageIndex + direction;
+    if (nextIndex < 0 || nextIndex >= pages.length) return;
+
+    currentPageIndex = nextIndex;
+    const nextPage = pages[currentPageIndex];
+    nextPage.classList.add('active');
+
+    if (nextPage.id === 'p_credits') {
+        startChocolateRain();
+    } else {
+        stopChocolateRain();
+    }
+
+    updateButtons();
+  }
+
+  function updateButtons() {
+    if (currentPageIndex === 0) btnPrev.style.display = 'none';
+    else btnPrev.style.display = 'block';
+
+    if (currentPageIndex === pages.length - 1) btnNext.style.display = 'none';
+    else btnNext.style.display = 'block';
+    
+    pageIndicator.innerText = "Page " + (currentPageIndex + 1) + " / " + pages.length;
+  }
+
+  function toggleMusic() { if (audio.paused) { audio.play(); icon.classList.add('spinning'); } else { audio.pause(); icon.classList.remove('spinning'); } }
+
+  // --- FLOATING CHOCOLATE LOGIC ---
+  function startChocolateRain() {
+      const container = document.getElementById('chocolate-bg');
+      if (chocoInterval) clearInterval(chocoInterval);
+      const chocoTypes = ['🍫', '🍪', '🍰', '🤎'];
+      chocoInterval = setInterval(() => {
+          const choco = document.createElement('div');
+          choco.classList.add('choco-particle');
+          choco.innerText = chocoTypes[Math.floor(Math.random() * chocoTypes.length)];
+          choco.style.left = Math.random() * 100 + '%';
+          const size = Math.random() * 15 + 15; choco.style.fontSize = size + 'px';
+          const duration = Math.random() * 10 + 10; choco.style.animationDuration = duration + 's';
+          container.appendChild(choco);
+          setTimeout(() => choco.remove(), duration * 1000);
+      }, 500);
+  }
+  function stopChocolateRain() { clearInterval(chocoInterval); }
+
+  // --- SLIDESHOW ---
+  let slideInterval, particleInterval;
+  function openPopup() {
+    document.getElementById('tokyo-popup').style.display = 'flex';
+    startSlideshow();
+  }
+  function closePopup() {
+    document.getElementById('tokyo-popup').style.display = 'none';
+    stopSlideshow();
+  }
+  function startSlideshow() {
+    const slides = document.querySelectorAll('.slide');
+    let currentSlide = 0;
+    startSeasonalParticles(slides[0].dataset.season);
+    slideInterval = setInterval(() => {
+        slides[currentSlide].classList.remove('showing');
+        currentSlide = (currentSlide + 1) % slides.length;
+        slides[currentSlide].classList.add('showing');
+        startSeasonalParticles(slides[currentSlide].dataset.season);
+    }, 3000);
+  }
+  function stopSlideshow() {
+    clearInterval(slideInterval); clearInterval(particleInterval);
+    const slides = document.querySelectorAll('.slide');
+    slides.forEach(s => s.classList.remove('showing'));
+    slides[0].classList.add('showing');
+  }
+  const seasonConfig = {
+    spring: { chars: ['🌸', '❀'], color: '#ffb7c5' }, summer: { chars: ['🍀', '🌼'], color: '#a0e0a0' },
+    autumn: { chars: ['🍁', '𓄼'], color: '#e0a040' }, winter: { chars: ['❄️', '❅'], color: '#e0e0e0' }
+  };
+  function startSeasonalParticles(season) {
+    clearInterval(particleInterval);
+    const config = seasonConfig[season];
+    particleInterval = setInterval(() => {
+        const particle = document.createElement('div');
+        particle.classList.add('seasonal-particle');
+        particle.innerText = config.chars[Math.floor(Math.random() * config.chars.length)];
+        particle.style.color = config.color;
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.fontSize = (Math.random() * 12 + 8) + 'px';
+        const duration = Math.random() * 4 + 4;
+        particle.style.animationDuration = duration + 's';
+        document.getElementById('slideshow-container').appendChild(particle);
+        setTimeout(() => particle.remove(), duration * 1000);
+    }, 300);
+  }
+</script>
+
+</body>
+</html>
